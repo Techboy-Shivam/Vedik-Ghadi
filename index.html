@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>वैदिक घड़ी | Vedic Ghadi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+Devanagari:wght@300;400;600&family=IM+Fell+English+SC&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loader-inner">
+    <svg class="loader-mandala" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="90" fill="none" stroke="#D4AF37" stroke-width="0.5" opacity="0.4"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#D4AF37" stroke-width="0.5" opacity="0.5"/>
+      <circle cx="100" cy="100" r="50" fill="none" stroke="#D4AF37" stroke-width="0.5" opacity="0.6"/>
+      <circle cx="100" cy="100" r="30" fill="none" stroke="#D4AF37" stroke-width="1" opacity="0.8"/>
+      <g class="petal-group" opacity="0.5">
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(0 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(30 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(60 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(90 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(120 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(150 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(180 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(210 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(240 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(270 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(300 100 100)"/>
+        <ellipse cx="100" cy="25" rx="8" ry="25" fill="#D4AF37" opacity="0.3" transform="rotate(330 100 100)"/>
+      </g>
+      <text x="100" y="110" text-anchor="middle" font-size="32" fill="#D4AF37" font-family="serif">ॐ</text>
+    </svg>
+    <p class="loader-text" id="loader-text">प्रारंभ हो रहा है...</p>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" style="display:none">
+
+  <!-- Star canvas background -->
+  <canvas id="star-canvas"></canvas>
+  <!-- Mandala BG -->
+  <div class="mandala-bg">
+    <div class="mandala-ring ring-1"></div>
+    <div class="mandala-ring ring-2"></div>
+    <div class="mandala-ring ring-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header id="header">
+    <div class="header-left">
+      <div class="logo-block">
+        <span class="om-glyph">ॐ</span>
+        <div class="logo-text">
+          <span class="logo-main" data-en="Vedic Ghadi" data-hi="वैदिक घड़ी">Vedic Ghadi</span>
+          <span class="logo-sub" data-en="Ancient Time · Modern Vision" data-hi="प्राचीन काल · आधुनिक दृष्टि">Ancient Time · Modern Vision</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="location-display">
+        <span class="loc-icon">📍</span>
+        <span id="location-name">Detecting location...</span>
+        <button id="loc-btn" class="icon-btn" title="Change location">✎</button>
+      </div>
+      <div id="gregorian-date" class="gregorian-date"></div>
+    </div>
+    <div class="header-right">
+      <button class="ctrl-btn" id="lang-toggle" title="Toggle Language">
+        <span>EN</span><span class="divider">|</span><span>हिं</span>
+      </button>
+      <button class="ctrl-btn active" id="theme-toggle" title="Toggle Theme">
+        <span class="theme-icon">🌙</span>
+      </button>
+      <button class="ctrl-btn" id="sound-toggle" title="Toggle Sound">
+        <span class="sound-icon">🔔</span>
+      </button>
+      <button class="ctrl-btn" id="mode-toggle" title="Toggle Clock Mode">
+        <span data-en="Vedic" data-hi="वैदिक">Vedic</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Location Modal -->
+  <div id="loc-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3 data-en="Set Location" data-hi="स्थान सेट करें">Set Location</h3>
+      <input type="text" id="city-input" placeholder="Enter city name (e.g. Mumbai)" />
+      <div class="modal-btns">
+        <button id="detect-loc-btn" class="btn-gold" data-en="Auto Detect" data-hi="स्वतः पता करें">Auto Detect</button>
+        <button id="set-loc-btn" class="btn-outline" data-en="Set" data-hi="सेट करें">Set</button>
+        <button id="close-modal-btn" class="btn-ghost" data-en="Cancel" data-hi="रद्द करें">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <main id="main-grid">
+
+    <!-- Left Panel: Time + Sunrise -->
+    <section class="panel" id="time-panel">
+      <div class="panel-header">
+        <span class="panel-icon">⏱</span>
+        <h2 data-en="Current Time" data-hi="वर्तमान समय">Current Time</h2>
+      </div>
+
+      <!-- IST Digital Clock -->
+      <div class="ist-block">
+        <div class="ist-label" data-en="Indian Standard Time" data-hi="भारतीय मानक समय">Indian Standard Time</div>
+        <div class="ist-time" id="ist-time">00:00:00</div>
+        <div class="ist-ampm" id="ist-ampm">AM</div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Vedic Time -->
+      <div class="vedic-time-block">
+        <div class="vedic-time-label" data-en="Vedic Time (Ghati)" data-hi="वैदिक समय (घटी)">Vedic Time (Ghati)</div>
+        <div class="vedic-units">
+          <div class="vunit">
+            <div class="vunit-val" id="ghati-val">00</div>
+            <div class="vunit-name" data-en="Ghati" data-hi="घटी">Ghati</div>
+          </div>
+          <div class="vdot">·</div>
+          <div class="vunit">
+            <div class="vunit-val" id="pal-val">00</div>
+            <div class="vunit-name" data-en="Pal" data-hi="पल">Pal</div>
+          </div>
+          <div class="vdot">·</div>
+          <div class="vunit">
+            <div class="vunit-val" id="vipala-val">00</div>
+            <div class="vunit-name" data-en="Vipala" data-hi="विपल">Vipala</div>
+          </div>
+        </div>
+        <div class="day-night-bar">
+          <div id="day-night-label" class="dn-label" data-en="Day Ghati" data-hi="दिन घटी">Day Ghati</div>
+          <div class="dn-progress-wrap">
+            <div class="dn-progress" id="dn-progress"></div>
+          </div>
+          <div id="dn-ghati-val" class="dn-ghati-num">0 / 30</div>
+        </div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Sunrise / Sunset -->
+      <div class="sun-block">
+        <div class="sun-item">
+          <div class="sun-icon rise">🌅</div>
+          <div class="sun-info">
+            <div class="sun-label" data-en="Sunrise" data-hi="सूर्योदय">Sunrise</div>
+            <div class="sun-time" id="sunrise-time">--:--</div>
+          </div>
+        </div>
+        <div class="sun-progress-wrap">
+          <div class="sun-arc-track">
+            <div class="sun-ball" id="sun-ball"></div>
+          </div>
+        </div>
+        <div class="sun-item">
+          <div class="sun-icon set">🌇</div>
+          <div class="sun-info">
+            <div class="sun-label" data-en="Sunset" data-hi="सूर्यास्त">Sunset</div>
+            <div class="sun-time" id="sunset-time">--:--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center: Clock Canvas -->
+    <section id="clock-section">
+      <div id="clock-wrapper">
+        <canvas id="vedic-clock" width="560" height="560"></canvas>
+        <div id="clock-center-overlay">
+          <div id="clock-mode-label" class="clock-mode-lbl" data-en="Vedic Clock" data-hi="वैदिक घड़ी">Vedic Clock</div>
+        </div>
+      </div>
+      <!-- Samvat Date below clock -->
+      <div id="samvat-bar" class="samvat-bar">
+        <span id="samvat-text">Vikram Samvat 2082</span>
+      </div>
+    </section>
+
+    <!-- Right Panel: Panchang -->
+    <section class="panel" id="panchang-panel">
+      <div class="panel-header">
+        <span class="panel-icon">📿</span>
+        <h2 data-en="Panchang" data-hi="पंचांग">Panchang</h2>
+      </div>
+      <div class="panchang-grid">
+        <div class="pitem" id="pi-tithi">
+          <div class="pitem-label" data-en="Tithi" data-hi="तिथि">Tithi</div>
+          <div class="pitem-val">—</div>
+          <div class="pitem-sub"></div>
+        </div>
+        <div class="pitem" id="pi-nakshatra">
+          <div class="pitem-label" data-en="Nakshatra" data-hi="नक्षत्र">Nakshatra</div>
+          <div class="pitem-val">—</div>
+          <div class="pitem-sub"></div>
+        </div>
+        <div class="pitem" id="pi-yoga">
+          <div class="pitem-label" data-en="Yoga" data-hi="योग">Yoga</div>
+          <div class="pitem-val">—</div>
+          <div class="pitem-sub"></div>
+        </div>
+        <div class="pitem" id="pi-karana">
+          <div class="pitem-label" data-en="Karana" data-hi="करण">Karana</div>
+          <div class="pitem-val">—</div>
+          <div class="pitem-sub"></div>
+        </div>
+        <div class="pitem" id="pi-paksha">
+          <div class="pitem-label" data-en="Paksha" data-hi="पक्ष">Paksha</div>
+          <div class="pitem-val">—</div>
+          <div class="pitem-sub"></div>
+        </div>
+        <div class="pitem" id="pi-maas">
+          <div class="pitem-label" data-en="Maas" data-hi="मास">Maas</div>
+          <div class="pitem-val">—</div>
+          <div class="pitem-sub"></div>
+        </div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Moon phase -->
+      <div class="moon-block">
+        <canvas id="moon-canvas" width="80" height="80"></canvas>
+        <div class="moon-info">
+          <div class="moon-label" data-en="Moon Phase" data-hi="चंद्र कला">Moon Phase</div>
+          <div id="moon-phase-name" class="moon-phase-name">—</div>
+          <div id="moon-illumination" class="moon-illum">—</div>
+        </div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Sun/Moon positions -->
+      <div class="positions-block">
+        <div class="pos-item">
+          <span class="pos-icon">☀️</span>
+          <div class="pos-info">
+            <div class="pos-label" data-en="Sun in" data-hi="सूर्य">Sun in</div>
+            <div id="sun-rashi" class="pos-val">—</div>
+          </div>
+        </div>
+        <div class="pos-item">
+          <span class="pos-icon">🌙</span>
+          <div class="pos-info">
+            <div class="pos-label" data-en="Moon in" data-hi="चंद्रमा">Moon in</div>
+            <div id="moon-rashi" class="pos-val">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Muhurat Section -->
+  <section id="muhurat-section">
+    <div class="muhurat-header">
+      <span class="panel-icon">🪔</span>
+      <h2 data-en="Muhurat & Kaal" data-hi="मुहूर्त और काल">Muhurat &amp; Kaal</h2>
+    </div>
+    <div class="muhurat-grid">
+
+      <div class="mcard" id="mc-abhijit">
+        <div class="mcard-top">
+          <span class="mcard-icon">⭐</span>
+          <span class="mcard-title" data-en="Abhijit Muhurat" data-hi="अभिजित मुहूर्त">Abhijit Muhurat</span>
+          <span class="mcard-badge active-badge" id="ab-badge" style="display:none" data-en="Active" data-hi="सक्रिय">Active</span>
+        </div>
+        <div class="mcard-time" id="ab-time">--:-- — --:--</div>
+        <div class="mcard-desc" data-en="Most auspicious time for new beginnings" data-hi="नए कार्यों के लिए सर्वोत्तम समय">Most auspicious time for new beginnings</div>
+        <div class="mcard-bar"><div class="mbar-fill" id="ab-bar"></div></div>
+      </div>
+
+      <div class="mcard inauspicious" id="mc-rahu">
+        <div class="mcard-top">
+          <span class="mcard-icon">🌑</span>
+          <span class="mcard-title" data-en="Rahu Kaal" data-hi="राहु काल">Rahu Kaal</span>
+          <span class="mcard-badge danger-badge" id="rahu-badge" style="display:none" data-en="Active" data-hi="सक्रिय">Active</span>
+        </div>
+        <div class="mcard-time" id="rahu-time">--:-- — --:--</div>
+        <div class="mcard-desc" data-en="Inauspicious period — avoid new ventures" data-hi="अशुभ काल — नए कार्य न करें">Inauspicious period — avoid new ventures</div>
+        <div class="mcard-bar"><div class="mbar-fill" id="rahu-bar"></div></div>
+      </div>
+
+      <div class="mcard inauspicious" id="mc-gulika">
+        <div class="mcard-top">
+          <span class="mcard-icon">⚫</span>
+          <span class="mcard-title" data-en="Gulika Kaal" data-hi="गुलिक काल">Gulika Kaal</span>
+          <span class="mcard-badge danger-badge" id="gulika-badge" style="display:none" data-en="Active" data-hi="सक्रिय">Active</span>
+        </div>
+        <div class="mcard-time" id="gulika-time">--:-- — --:--</div>
+        <div class="mcard-desc" data-en="Malefic period of Saturn's son" data-hi="शनि पुत्र का अशुभ काल">Malefic period of Saturn's son</div>
+        <div class="mcard-bar"><div class="mbar-fill" id="gulika-bar"></div></div>
+      </div>
+
+      <div class="mcard inauspicious" id="mc-yama">
+        <div class="mcard-top">
+          <span class="mcard-icon">🔴</span>
+          <span class="mcard-title" data-en="Yamaganda Kaal" data-hi="यमगण्ड काल">Yamaganda Kaal</span>
+          <span class="mcard-badge danger-badge" id="yama-badge" style="display:none" data-en="Active" data-hi="सक्रिय">Active</span>
+        </div>
+        <div class="mcard-time" id="yama-time">--:-- — --:--</div>
+        <div class="mcard-desc" data-en="Period of Yamaraja — inauspicious for travel" data-hi="यमराज का काल — यात्रा के लिए अशुभ">Period of Yamaraja — inauspicious for travel</div>
+        <div class="mcard-bar"><div class="mbar-fill" id="yama-bar"></div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="footer">
+    <div class="footer-inner">
+      <span data-en="Calculations based on astronomical formulas (Jean Meeus, NOAA)" data-hi="खगोलीय सूत्रों पर आधारित गणना">Calculations based on astronomical formulas (Jean Meeus, NOAA)</span>
+      <span class="footer-dot">•</span>
+      <span data-en="For reference only" data-hi="केवल संदर्भ के लिए">For reference only</span>
+    </div>
+  </footer>
+
+</div><!-- #app -->
+
+<script src="script.js"></script>
+</body>
+</html>
